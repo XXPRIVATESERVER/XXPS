@@ -5,10 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>XX Private Server</title>
 <link rel="icon" href="logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  @font-face {
+    font-family: 'Grobold';
+    src: url('GROBOLD.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+  }
+
   :root {
     --void:        #050a08;
     --deep:        #0b1a14;
@@ -24,6 +29,7 @@
     --gold:        #ffcf6b;
     --gold-hot:    #ffe9a8;
     --gold-line:   rgba(255, 207, 107, 0.45);
+    --font-grobold:'Grobold', 'Arial Black', Impact, sans-serif;
   }
 
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -33,10 +39,14 @@
   body {
     background-color: var(--void);
     color: var(--ink);
-    font-family: 'Rajdhani', sans-serif;
+    font-family: var(--font-grobold);
     min-height: 100vh;
     overflow-x: hidden;
     position: relative;
+  }
+
+  button, input, select, textarea, a {
+    font-family: var(--font-grobold);
   }
 
   /* ---------- Fullscreen Background Image (Sharp & Non-Blurry) ---------- */
@@ -74,38 +84,6 @@
     z-index: 1;
   }
 
-  /* ---------- High-Quality SVG Christmas Fairy Lights ---------- */
-  .christmas-lights-bar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 54px;
-    pointer-events: none;
-    z-index: 25;
-    overflow: hidden;
-  }
-  .christmas-lights-bar svg {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
-
-  .bulb-glow {
-    animation: bulbPulse 2.8s ease-in-out infinite alternate;
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  .bulb-b1 { animation-delay: 0s; }
-  .bulb-b2 { animation-delay: 0.7s; }
-  .bulb-b3 { animation-delay: 1.4s; }
-  .bulb-b4 { animation-delay: 2.1s; }
-
-  @keyframes bulbPulse {
-    0%   { opacity: 0.55; filter: brightness(0.85); }
-    100% { opacity: 1;    filter: brightness(1.25); }
-  }
-
   header {
     position: sticky;
     top: 0;
@@ -113,7 +91,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 44px clamp(20px, 5vw, 56px) 16px;
+    padding: 22px clamp(20px, 5vw, 56px);
     background: linear-gradient(180deg, rgba(5,10,8,0.65), rgba(5,10,8,0));
   }
 
@@ -121,14 +99,13 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    font-family: 'Orbitron', sans-serif;
-    font-weight: 700;
+    font-family: var(--font-grobold);
     letter-spacing: 0.12em;
     font-size: 0.9rem;
     color: var(--ink);
     text-shadow: 0 2px 10px rgba(0,0,0,0.8);
   }
-  .brand small { display:block; font-family:'Rajdhani',sans-serif; font-weight:600; letter-spacing:0.2em; font-size:0.62rem; color: var(--gold); margin-top:2px; }
+  .brand small { display:block; font-family:var(--font-grobold); letter-spacing:0.2em; font-size:0.62rem; color: var(--gold); margin-top:2px; }
 
   main { position: relative; z-index: 2; }
 
@@ -142,9 +119,8 @@
 
   .mark-text {
     position: relative;
-    font-family: 'Orbitron', sans-serif;
+    font-family: var(--font-grobold);
     font-size: clamp(4rem, 12vw, 7.5rem);
-    font-weight: 900;
     background: linear-gradient(180deg, #ffffff 0%, #ffe9a8 55%, #e35858 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -161,7 +137,7 @@
   }
 
   .eyebrow {
-    font-family: 'Orbitron', sans-serif;
+    font-family: var(--font-grobold);
     font-size: 0.8rem;
     letter-spacing: 0.45em;
     color: var(--holly-bright);
@@ -173,7 +149,6 @@
   .tagline {
     max-width: 520px;
     color: var(--ink);
-    font-weight: 600;
     font-size: 1.05rem;
     margin-top: 20px;
     line-height: 1.6;
@@ -210,8 +185,7 @@
     border: 1px solid rgba(255, 77, 87, 0.75);
     background: linear-gradient(135deg, rgba(184, 29, 36, 0.55), rgba(80, 14, 18, 0.65));
     color: #fff2f2;
-    font-family: 'Orbitron', sans-serif;
-    font-weight: 700;
+    font-family: var(--font-grobold);
     font-size: 0.9rem;
     letter-spacing: 0.05em;
     cursor: pointer;
@@ -239,8 +213,7 @@
     border: 1px solid rgba(88, 101, 242, 0.65);
     background: rgba(88, 101, 242, 0.35);
     color: #ffffff;
-    font-family: 'Orbitron', sans-serif;
-    font-weight: 700;
+    font-family: var(--font-grobold);
     font-size: 0.95rem;
     letter-spacing: 0.1em;
     text-decoration: none;
@@ -271,8 +244,7 @@
     border: 1px solid var(--gold-line);
     background: linear-gradient(135deg, rgba(255,207,107,0.28), rgba(14, 48, 34, 0.72));
     color: var(--gold-hot);
-    font-family: 'Orbitron', sans-serif;
-    font-weight: 700;
+    font-family: var(--font-grobold);
     font-size: 0.9rem;
     letter-spacing: 0.05em;
     cursor: pointer;
@@ -362,7 +334,7 @@
   .modal-close svg { width: 24px; height: 24px; fill: currentColor; }
 
   .modal-title {
-    font-family: 'Orbitron', sans-serif;
+    font-family: var(--font-grobold);
     font-size: 1.4rem;
     color: var(--gold-hot);
     margin-bottom: 8px;
@@ -393,8 +365,7 @@
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: var(--ink);
     text-decoration: none;
-    font-family: 'Rajdhani', sans-serif;
-    font-weight: 600;
+    font-family: var(--font-grobold);
     font-size: 1rem;
     letter-spacing: 0.05em;
     cursor: pointer;
@@ -483,9 +454,8 @@
     right: 14px;
     background: linear-gradient(135deg, #e3383f, #a3181e);
     color: #fff;
-    font-family: 'Orbitron', sans-serif;
+    font-family: var(--font-grobold);
     font-size: 0.62rem;
-    font-weight: 700;
     letter-spacing: 0.05em;
     padding: 5px 11px;
     border-radius: 999px;
@@ -494,8 +464,7 @@
   }
 
   .role-name{
-    font-family: 'Orbitron', sans-serif;
-    font-weight: 700;
+    font-family: var(--font-grobold);
     font-size: 1.05rem;
     color: var(--ink);
     position: relative;
@@ -515,7 +484,6 @@
     gap: 6px;
     color: #ff8787;
     font-size: 0.85rem;
-    font-weight: 600;
     text-decoration: line-through;
     text-decoration-color: #e35858;
     text-decoration-thickness: 2px;
@@ -525,8 +493,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-family: 'Orbitron', sans-serif;
-    font-weight: 700;
+    font-family: var(--font-grobold);
     font-size: 1.15rem;
     color: var(--gold-hot);
     text-shadow: 0 0 16px rgba(255,207,107,0.35);
@@ -548,8 +515,7 @@
     border: 1px solid var(--gold-line);
     background: linear-gradient(135deg, rgba(184, 29, 36, 0.25), rgba(255, 207, 107, 0.12));
     color: var(--gold-hot);
-    font-family: 'Rajdhani', sans-serif;
-    font-weight: 700;
+    font-family: var(--font-grobold);
     letter-spacing: 0.06em;
     font-size: 0.85rem;
     cursor: pointer;
@@ -565,7 +531,6 @@
   .shop-note{
     text-align: center;
     color: var(--gold-hot);
-    font-weight: 600;
     font-size: 0.85rem;
     margin-top: 22px;
     letter-spacing: 0.02em;
@@ -583,45 +548,6 @@
 <div class="site-bg" aria-hidden="true"></div>
 <div class="site-bg-overlay" aria-hidden="true"></div>
 <canvas id="snow-canvas" aria-hidden="true"></canvas>
-
-<!-- Crisp SVG Christmas String Lights -->
-<div class="christmas-lights-bar" aria-hidden="true">
-  <svg viewBox="0 0 1440 54" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <radialGradient id="glowRed" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#ff6b73" stop-opacity="0.95"/>
-        <stop offset="45%" stop-color="#e3242b" stop-opacity="0.45"/>
-        <stop offset="100%" stop-color="#e3242b" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="glowGold" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#fff2b2" stop-opacity="0.95"/>
-        <stop offset="45%" stop-color="#ffbe3b" stop-opacity="0.45"/>
-        <stop offset="100%" stop-color="#ffbe3b" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="glowGreen" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#7dffba" stop-opacity="0.95"/>
-        <stop offset="45%" stop-color="#1cc46b" stop-opacity="0.45"/>
-        <stop offset="100%" stop-color="#1cc46b" stop-opacity="0"/>
-      </radialGradient>
-      <radialGradient id="glowIce" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-        <stop offset="45%" stop-color="#80d4ff" stop-opacity="0.45"/>
-        <stop offset="100%" stop-color="#80d4ff" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="socketMetal" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#2a332f"/>
-        <stop offset="50%" stop-color="#5c6b64"/>
-        <stop offset="100%" stop-color="#1f2623"/>
-      </linearGradient>
-    </defs>
-
-    <!-- Draped dark pine wire -->
-    <path d="M-20,4 Q160,26 360,6 T720,6 T1080,6 T1460,4" fill="none" stroke="#182620" stroke-width="2.5"/>
-    <path d="M-20,4 Q160,26 360,6 T720,6 T1080,6 T1460,4" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.8"/>
-
-    <g id="lights-container"></g>
-  </svg>
-</div>
 
 <header>
   <div class="brand">
@@ -779,67 +705,6 @@
     if (e) e.preventDefault();
     shopModal.classList.remove('active');
   }
-
-  // Generate crisp SVG bulbs along the draped wire
-  (function() {
-    const container = document.getElementById('lights-container');
-    const svgNS = "http://www.w3.org/2000/svg";
-    const styles = [
-      { fill: "#ff3b47", glow: "url(#glowRed)",   cls: "bulb-b1" },
-      { fill: "#ffd24c", glow: "url(#glowGold)",  cls: "bulb-b2" },
-      { fill: "#2ce680", glow: "url(#glowGreen)", cls: "bulb-b3" },
-      { fill: "#b8e6ff", glow: "url(#glowIce)",   cls: "bulb-b4" }
-    ];
-
-    const count = 24;
-    for (let i = 0; i < count; i++) {
-      const x = 35 + i * 60;
-      // Match the wire curve: Q160,26 360,6 T720,6...
-      const phase = ((x + 20) % 380) / 380;
-      const wireY = 5 + Math.sin(phase * Math.PI) * 11;
-      const tilt = Math.cos(phase * Math.PI) * 8;
-      const s = styles[i % styles.length];
-
-      const g = document.createElementNS(svgNS, "g");
-      g.setAttribute("transform", `translate(${x}, ${wireY}) rotate(${tilt})`);
-      g.setAttribute("class", `bulb-glow ${s.cls}`);
-
-      // Soft ambient halo
-      const halo = document.createElementNS(svgNS, "circle");
-      halo.setAttribute("cx", "0");
-      halo.setAttribute("cy", "15");
-      halo.setAttribute("r", "22");
-      halo.setAttribute("fill", s.glow);
-
-      // Metallic socket cap
-      const cap = document.createElementNS(svgNS, "rect");
-      cap.setAttribute("x", "-3.5");
-      cap.setAttribute("y", "-1");
-      cap.setAttribute("width", "7");
-      cap.setAttribute("height", "6");
-      cap.setAttribute("rx", "1.5");
-      cap.setAttribute("fill", "url(#socketMetal)");
-
-      // Teardrop glass bulb
-      const bulb = document.createElementNS(svgNS, "path");
-      bulb.setAttribute("d", "M-3.5,5 C-5.5,9 -5.5,16 0,19.5 C5.5,16 5.5,9 3.5,5 Z");
-      bulb.setAttribute("fill", s.fill);
-
-      // Crisp specular glass reflection
-      const glint = document.createElementNS(svgNS, "ellipse");
-      glint.setAttribute("cx", "-1.6");
-      glint.setAttribute("cy", "10.5");
-      glint.setAttribute("rx", "1");
-      glint.setAttribute("ry", "3.2");
-      glint.setAttribute("fill", "rgba(255,255,255,0.75)");
-
-      g.appendChild(halo);
-      g.appendChild(cap);
-      g.appendChild(bulb);
-      g.appendChild(glint);
-      container.appendChild(g);
-    }
-  })();
 
   // Gentle falling snow animation
   (function() {
