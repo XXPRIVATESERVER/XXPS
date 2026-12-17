@@ -5,6 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>XX Private Server</title>
 <link rel="icon" href="logo.png">
+
+<!-- =========================================================
+     EASY SANTA & EFFECTS SETTINGS (ADJUST VALUES HERE)
+     ========================================================= -->
+<script>
+  window.SITE_EFFECTS = {
+    // Santa Sleigh Flight Settings
+    santaImage: 'santa.png',
+    santaWidthPx: 185,          // Width of Santa + reindeer in pixels
+    santaTopPercent: 11,        // Vertical height above XX (% from top of screen)
+    flightDurationMs: 11000,    // How long it takes to cross the screen (11 seconds)
+    intervalMinMs: 60000,       // Minimum wait between flights (60,000 = 1 min)
+    intervalMaxMs: 120000,      // Maximum wait between flights (120,000 = 2 mins)
+    firstFlightDelayMs: 2500,   // Delay before the 1st flight after page load (2.5s so you can preview it)
+    flipSpriteForLeftFlight: true, // Flips right-facing sprite so reindeer lead leftwards
+    trailParticlesPerFrame: 2,  // Magic stardust density behind the sleigh
+
+    // Cursor Ribbon Settings
+    enableCursorRibbon: true,
+    ribbonLength: 18            // Number of segments in the red/gold cursor ribbon
+  };
+</script>
+
 <style>
   @font-face {
     font-family: 'Grobold';
@@ -108,32 +131,46 @@
     100% { opacity: 0.95; transform: scale(1.15); }
   }
 
-  /* ---------- Falling Snow Canvas ---------- */
-  #snow-canvas {
+  /* ---------- Flying Santa Sleigh Layer ---------- */
+  #santa-flyer {
+    position: fixed;
+    top: 11%;
+    left: 0;
+    width: 185px;
+    height: auto;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    will-change: transform;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 16px rgba(255, 225, 150, 0.35));
+  }
+
+  /* ---------- Unified Effects Canvas (Snow + Santa Trail + Cursor Ribbon) ---------- */
+  #fx-canvas {
     position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
     pointer-events: none;
-    z-index: 1;
+    z-index: 4;
   }
 
-  /* ---------- Bottom Snowdrift ---------- */
-  .snowdrift {
+  /* ---------- Layered Winter Snowbank Along Bottom ---------- */
+  .snowbank-wrap {
     position: fixed;
-    left: -4%;
-    right: -4%;
-    bottom: -18px;
-    height: 68px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 86px;
     pointer-events: none;
-    z-index: 2;
-    background:
-      radial-gradient(ellipse 65% 95% at 22% 100%, rgba(235, 246, 255, 0.24) 0%, transparent 72%),
-      radial-gradient(ellipse 70% 100% at 78% 100%, rgba(220, 238, 252, 0.2) 0%, transparent 75%),
-      linear-gradient(180deg, rgba(225, 242, 255, 0.04) 0%, rgba(232, 245, 255, 0.26) 100%);
-    border-top: 1px solid rgba(255, 255, 255, 0.24);
-    border-radius: 55% 45% 0 0 / 28px 22px 0 0;
-    filter: drop-shadow(0 -6px 18px rgba(190, 225, 255, 0.14));
+    z-index: 3;
+    overflow: hidden;
+  }
+  .snowbank-wrap svg {
+    width: 100%;
+    height: 100%;
+    display: block;
   }
 
   header {
@@ -159,14 +196,14 @@
   }
   .brand small { display:block; font-family:var(--font-grobold); letter-spacing:0.2em; font-size:0.62rem; color: var(--gold); margin-top:2px; }
 
-  main { position: relative; z-index: 3; }
+  main { position: relative; z-index: 5; }
 
   .hero {
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    padding: clamp(20px, 10vh, 80px) 20px 56px;
+    padding: clamp(20px, 10vh, 80px) 20px 64px;
   }
 
   .mark-wrap {
@@ -671,6 +708,7 @@
     .device-grid { grid-template-columns: 1fr; }
     .role-grid { grid-template-columns: 1fr; }
     .santa-hat { width: 58px; height: 48px; top: -24px; right: -20px; }
+    .snowbank-wrap { height: 56px; }
   }
 </style>
 </head>
@@ -688,8 +726,40 @@
   <span class="sparkle" style="top: 72%; left: 72%; --dur: 4.0s; --delay: 0.5s;"></span>
 </div>
 
-<canvas id="snow-canvas" aria-hidden="true"></canvas>
-<div class="snowdrift" aria-hidden="true"></div>
+<!-- Santa Sleigh Flyer -->
+<img id="santa-flyer" src="santa.png" alt="" aria-hidden="true">
+
+<!-- Canvas for Snow, Santa Stardust Trail & Cursor Ribbon -->
+<canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+<!-- Multi-Layered Sculpted Snowbank Along Bottom -->
+<div class="snowbank-wrap" aria-hidden="true">
+  <svg viewBox="0 0 1440 90" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="snowBack" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#b8d4e8" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="#6c8fa8" stop-opacity="0.45"/>
+      </linearGradient>
+      <linearGradient id="snowMid" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#e3f1fc" stop-opacity="0.48"/>
+        <stop offset="100%" stop-color="#9cbcd4" stop-opacity="0.65"/>
+      </linearGradient>
+      <linearGradient id="snowFront" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88"/>
+        <stop offset="55%" stop-color="#dcecf8" stop-opacity="0.82"/>
+        <stop offset="100%" stop-color="#b4cde0" stop-opacity="0.9"/>
+      </linearGradient>
+    </defs>
+    <!-- Distant snow hills -->
+    <path d="M0,46 Q240,18 520,42 T1060,34 T1440,44 L1440,90 L0,90 Z" fill="url(#snowBack)"/>
+    <!-- Mid snow drift -->
+    <path d="M0,56 Q320,74 680,46 T1240,54 T1440,48 L1440,90 L0,90 Z" fill="url(#snowMid)"/>
+    <!-- Foreground crisp snowbank -->
+    <path d="M0,66 Q190,48 440,64 T960,58 T1440,64 L1440,90 L0,90 Z" fill="url(#snowFront)"/>
+    <!-- Soft specular rim highlight -->
+    <path d="M0,66 Q190,48 440,64 T960,58 T1440,64" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+  </svg>
+</div>
 
 <header>
   <div class="brand">
@@ -857,10 +927,19 @@
     shopModal.classList.remove('active');
   }
 
-  // Gentle falling snow animation
+  // Unified GPU-Friendly Canvas Loop: Snow + Santa Stardust Trail + Festive Cursor Ribbon
   (function() {
-    const canvas = document.getElementById('snow-canvas');
+    const cfg = window.SITE_EFFECTS || {};
+    const canvas = document.getElementById('fx-canvas');
     const ctx = canvas.getContext('2d');
+    const santaEl = document.getElementById('santa-flyer');
+
+    if (santaEl) {
+      santaEl.src = cfg.santaImage || 'santa.png';
+      santaEl.style.width = (cfg.santaWidthPx || 185) + 'px';
+      santaEl.style.top = (cfg.santaTopPercent || 11) + '%';
+    }
+
     let width = canvas.width = window.innerWidth;
     let height = canvas.height = window.innerHeight;
 
@@ -869,6 +948,7 @@
       height = canvas.height = window.innerHeight;
     });
 
+    // 1. Snowflakes
     const flakes = Array.from({ length: 75 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
@@ -878,8 +958,56 @@
       opacity: Math.random() * 0.6 + 0.25
     }));
 
-    function draw() {
+    // 2. Santa Flight State & Stardust Particles
+    const santaParticles = [];
+    let santaActive = false;
+    let santaStartTime = 0;
+    const flightDuration = cfg.flightDurationMs || 11000;
+    const flipScale = cfg.flipSpriteForLeftFlight !== false ? -1 : 1;
+
+    function launchSanta() {
+      if (!santaEl || santaActive) return;
+      santaActive = true;
+      santaStartTime = performance.now();
+      santaEl.style.opacity = '1';
+    }
+
+    function scheduleNextSanta() {
+      const min = cfg.intervalMinMs || 60000;
+      const max = cfg.intervalMaxMs || 120000;
+      const delay = min + Math.random() * Math.max(0, max - min);
+      setTimeout(() => {
+        launchSanta();
+        scheduleNextSanta();
+      }, delay);
+    }
+
+    // First flight shortly after load, then every 1–2 mins
+    setTimeout(() => {
+      launchSanta();
+      scheduleNextSanta();
+    }, cfg.firstFlightDelayMs ?? 2500);
+
+    // 3. Festive Cursor Ribbon (Desktop / Pointer devices)
+    const isTouch = window.matchMedia('(pointer: coarse)').matches;
+    const ribbonEnabled = cfg.enableCursorRibbon !== false && !isTouch;
+    const ribbonMax = cfg.ribbonLength || 18;
+    const ribbonPoints = [];
+    let pointerX = -200, pointerY = -200;
+    let pointerVisible = false;
+
+    if (ribbonEnabled) {
+      window.addEventListener('pointermove', (e) => {
+        pointerX = e.clientX;
+        pointerY = e.clientY;
+        pointerVisible = true;
+      }, { passive: true });
+    }
+
+    function draw(now) {
       ctx.clearRect(0, 0, width, height);
+
+      // Draw & update Snow
       for (const f of flakes) {
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
@@ -896,9 +1024,99 @@
         if (f.x > width + 5) f.x = -5;
         if (f.x < -5) f.x = width + 5;
       }
+
+      // Update Santa Flight (Right -> Left)
+      if (santaActive && santaEl) {
+        const elapsed = now - santaStartTime;
+        const progress = elapsed / flightDuration;
+
+        if (progress >= 1) {
+          santaActive = false;
+          santaEl.style.opacity = '0';
+        } else {
+          const spriteW = santaEl.offsetWidth || (cfg.santaWidthPx || 185);
+          const spriteH = santaEl.offsetHeight || (spriteW * 0.48);
+          const startX = width + 40;
+          const endX = -spriteW - 40;
+          const curX = startX + (endX - startX) * progress;
+          const bobY = Math.sin(progress * Math.PI * 6) * 10;
+
+          santaEl.style.transform = `translate3d(${curX}px, ${bobY}px, 0) scaleX(${flipScale})`;
+
+          // Spawn stardust behind the sleigh (trailing edge on the right)
+          const baseY = (height * ((cfg.santaTopPercent || 11) / 100)) + bobY + spriteH * 0.65;
+          const trailX = curX + spriteW * 0.85;
+          const count = cfg.trailParticlesPerFrame || 2;
+
+          for (let i = 0; i < count; i++) {
+            santaParticles.push({
+              x: trailX + (Math.random() - 0.5) * 14,
+              y: baseY + (Math.random() - 0.5) * 14,
+              vx: 0.6 + Math.random() * 1.4,
+              vy: (Math.random() - 0.35) * 0.9,
+              size: Math.random() * 2.6 + 1.2,
+              alpha: 1,
+              decay: 0.016 + Math.random() * 0.014,
+              gold: Math.random() > 0.35
+            });
+          }
+        }
+      }
+
+      // Draw & update Santa Stardust Trail
+      for (let i = santaParticles.length - 1; i >= 0; i--) {
+        const p = santaParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          santaParticles.splice(i, 1);
+          continue;
+        }
+
+        ctx.fillStyle = p.gold
+          ? `rgba(255, 218, 115, ${p.alpha})`
+          : `rgba(230, 248, 255, ${p.alpha})`;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      }
+
+      // Draw & update Festive Cursor Ribbon
+      if (ribbonEnabled && pointerVisible) {
+        ribbonPoints.unshift({ x: pointerX, y: pointerY });
+        if (ribbonPoints.length > ribbonMax) ribbonPoints.pop();
+
+        if (ribbonPoints.length > 2) {
+          for (let i = 0; i < ribbonPoints.length - 1; i++) {
+            const pt = ribbonPoints[i];
+            const next = ribbonPoints[i + 1];
+            const ratio = 1 - i / ribbonPoints.length;
+
+            // Crimson outer ribbon
+            ctx.beginPath();
+            ctx.moveTo(pt.x, pt.y);
+            ctx.lineTo(next.x, next.y);
+            ctx.strokeStyle = `rgba(227, 45, 56, ${ratio * 0.68})`;
+            ctx.lineWidth = Math.max(1.2, ratio * 6.5);
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // Warm gold center thread
+            ctx.beginPath();
+            ctx.moveTo(pt.x, pt.y);
+            ctx.lineTo(next.x, next.y);
+            ctx.strokeStyle = `rgba(255, 224, 130, ${ratio * 0.85})`;
+            ctx.lineWidth = Math.max(0.6, ratio * 2.2);
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+        }
+      }
+
       requestAnimationFrame(draw);
     }
-    draw();
+
+    requestAnimationFrame(draw);
   })();
 </script>
 
