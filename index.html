@@ -29,7 +29,11 @@
 
     // Christmas Countdown Pill (set to null to auto-target next Dec 25)
     enableChristmasCountdown: true,
-    customCountdownIso: null       // Example: '2026-12-25T00:00:00'
+    customCountdownIso: null,      // Example: '2026-12-25T00:00:00'
+
+    // Background Holiday Song
+    snowsongFile: 'snowsong.mp3',
+    snowsongVolume: 0.45
   };
 </script>
 
@@ -207,7 +211,7 @@
     gap: 8px;
     padding: 8px 14px;
     border-radius: 999px;
-    border: 1px solid rgba(214, 244, 255, 0.32);
+    border: 1px solid rgba(255, 207, 107, 0.32);
     background: rgba(11, 26, 20, 0.72);
     color: var(--ink);
     font-size: 0.72rem;
@@ -218,7 +222,7 @@
     transition: all 0.25s ease;
   }
   .music-btn:hover {
-    border-color: var(--gold-hot);
+    border-color: var(--gold);
     color: var(--gold-hot);
     transform: translateY(-1px);
   }
@@ -290,43 +294,19 @@
     margin-top: 10px;
   }
 
-  .winter-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    margin-top: 14px;
-    padding: 5px 14px;
-    border-radius: 999px;
-    font-size: 0.7rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--gold-hot);
-    background: linear-gradient(135deg, rgba(184, 29, 36, 0.45), rgba(18, 43, 33, 0.75));
-    border: 1px solid rgba(255, 207, 107, 0.45);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 0 12px rgba(255, 207, 107, 0.12);
-    backdrop-filter: blur(6px);
-  }
-  .winter-badge-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #ff4d57;
-    box-shadow: 0 0 8px #ff4d57;
-  }
-
   .xmas-countdown {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    margin-top: 10px;
+    margin-top: 14px;
     padding: 5px 14px;
     border-radius: 999px;
     font-size: 0.68rem;
     letter-spacing: 0.1em;
     color: #e9f7ff;
     background: rgba(9, 26, 20, 0.68);
-    border: 1px solid rgba(185, 235, 255, 0.34);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 0 10px rgba(185, 235, 255, 0.1);
+    border: 1px solid rgba(255, 207, 107, 0.34);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
     backdrop-filter: blur(6px);
   }
   .xmas-countdown span {
@@ -363,43 +343,9 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* Frosty corner accent helper for buttons */
-  .frost-accent {
-    position: relative;
-  }
-  .frost-accent::before,
-  .frost-accent::after {
-    content: "";
-    position: absolute;
-    width: 12px;
-    height: 12px;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.25s ease, transform 0.25s ease;
-    z-index: 3;
-  }
-  .frost-accent::before {
-    top: -3px;
-    left: -3px;
-    border-top: 2px solid #d9f3ff;
-    border-left: 2px solid #d9f3ff;
-    border-top-left-radius: 6px;
-  }
-  .frost-accent::after {
-    bottom: -3px;
-    right: -3px;
-    border-bottom: 2px solid #d9f3ff;
-    border-right: 2px solid #d9f3ff;
-    border-bottom-right-radius: 6px;
-  }
-  .frost-accent:hover::before,
-  .frost-accent:hover::after {
-    opacity: 0.95;
-  }
-
   .play-btn {
     position: relative;
-    overflow: visible;
+    overflow: hidden;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -426,8 +372,8 @@
     opacity: 0;
   }
   .play-btn:hover {
-    border-color: #d9f3ff;
-    box-shadow: 0 0 24px rgba(255, 77, 87, 0.55), 0 0 14px rgba(185, 235, 255, 0.35);
+    border-color: var(--gold-hot);
+    box-shadow: 0 0 24px rgba(255, 77, 87, 0.55), 0 0 12px rgba(255, 207, 107, 0.25);
     transform: translateY(-2px);
   }
   .play-btn svg { width: 22px; height: 22px; fill: currentColor; }
@@ -456,8 +402,8 @@
   }
   .discord-btn-wide:hover {
     background: rgba(88, 101, 242, 0.62);
-    border-color: #d9f3ff;
-    box-shadow: 0 8px 26px rgba(88, 101, 242, 0.48), 0 0 14px rgba(185, 235, 255, 0.3);
+    border-color: var(--gold-hot);
+    box-shadow: 0 8px 26px rgba(88, 101, 242, 0.48);
     transform: translateY(-3px);
   }
   .discord-btn-wide svg { width: 24px; height: 24px; fill: currentColor; }
@@ -465,7 +411,7 @@
   /* ---------- buy roles button ---------- */
   .buy-btn {
     position: relative;
-    overflow: visible;
+    overflow: hidden;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -486,12 +432,39 @@
   }
   .buy-btn svg { width: 20px; height: 20px; fill: currentColor; position: relative; z-index: 2; }
   .buy-btn span { position: relative; z-index: 2; }
+  .buy-btn::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius: inherit;
+    padding:1px;
+    background: conic-gradient(from 0deg, transparent, var(--gold), transparent 40%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity:0;
+    animation: spin 3s linear infinite;
+    transition: opacity .3s ease;
+  }
+  .buy-btn::after{
+    content:"";
+    position:absolute;
+    top:0; left:-160%;
+    width:55%; height:100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.65), transparent);
+    transform: skewX(-20deg);
+    transition: left .7s ease;
+    z-index: 1;
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
   .buy-btn:hover{
     transform: translateY(-3px) scale(1.03);
-    border-color: #d9f3ff;
+    border-color: var(--gold);
     background: linear-gradient(135deg, rgba(255,207,107,0.44), rgba(22, 78, 52, 0.85));
-    box-shadow: 0 0 24px rgba(255,207,107,0.5), 0 0 14px rgba(185, 235, 255, 0.32), 0 10px 26px rgba(0,0,0,0.45);
+    box-shadow: 0 0 24px rgba(255,207,107,0.5), 0 10px 26px rgba(0,0,0,0.45);
   }
+  .buy-btn:hover::before{ opacity: 1; }
+  .buy-btn:hover::after{ left: 160%; }
 
   /* ---------- Modals ---------- */
   .modal-overlay {
@@ -830,11 +803,11 @@
     </div>
   </div>
 
-  <button class="music-btn" id="musicToggle" type="button" onclick="toggleHolidayMusic()" aria-pressed="false" title="Toggle Holiday Chimes">
+  <button class="music-btn" id="musicToggle" type="button" onclick="toggleHolidayMusic()" aria-pressed="false" title="Toggle snowsong.mp3">
     <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
       <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
     </svg>
-    <span id="musicLabel">CHIMES: OFF</span>
+    <span id="musicLabel">SONG: OFF</span>
   </button>
 </header>
 
@@ -850,7 +823,6 @@
       <h1 class="mark-text">XX</h1>
     </div>
     <p class="eyebrow">PRIVATE SERVER</p>
-    <div class="winter-badge"><span class="winter-badge-dot"></span>WINTER EDITION</div>
     <div class="xmas-countdown" id="xmasCountdown">CHRISTMAS IN <span id="countdownText">--D --H --M --S</span></div>
     
     <p class="tagline">
@@ -860,14 +832,14 @@
 
     <div class="action-container">
       <div class="action-row">
-        <button class="play-btn frost-accent" onclick="openModal()">
+        <button class="play-btn" onclick="openModal()">
           <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/>
           </svg>
           HOW TO PLAY
         </button>
 
-        <button class="buy-btn frost-accent" onclick="openShopModal()">
+        <button class="buy-btn" onclick="openShopModal()">
           <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path d="M7 4V2H5v2H3.5C2.67 4 2 4.67 2 5.5v.5c0 1.24.81 2.28 1.93 2.65L5.1 16h.02l.7 3.5c.14.85.87 1.5 1.75 1.5H16.4c.88 0 1.61-.65 1.75-1.5l2.32-11.6A1.75 1.75 0 0 0 18.75 6H8.83l-.2-1H10V3H8V1H6v3H7v0zM8.5 8h11.05l-1.9 9.5H8.55L6.98 8h1.52zM9 20a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>
           </svg>
@@ -875,7 +847,7 @@
         </button>
       </div>
 
-      <a class="discord-btn-wide frost-accent" href="https://discord.gg/dQyCBk3TZm" target="_blank" rel="noopener">
+      <a class="discord-btn-wide" href="https://discord.gg/dQyCBk3TZm" target="_blank" rel="noopener">
         <svg viewBox="0 0 127.14 96.36" xmlns="http://www.w3.org/2000/svg">
           <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/>
         </svg>
@@ -1015,7 +987,7 @@
       }
       const now = new Date();
       let year = now.getFullYear();
-      let target = new Date(year, 11, 25, 0, 0, 0); // Dec 25
+      let target = new Date(year, 11, 25, 0, 0, 0);
       if (now > target) {
         target = new Date(year + 1, 11, 25, 0, 0, 0);
       }
@@ -1042,79 +1014,31 @@
     setInterval(updateCountdown, 1000);
   })();
 
-  // Gentle Synthesized Holiday Bell Chimes (Web Audio API, opt-in)
-  let chimeTimer = null;
-  let audioCtx = null;
-  let chimesPlaying = false;
-
-  function playBellNote(freq, durationSec) {
-    if (!audioCtx) return;
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const overtone = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now);
-
-    overtone.type = 'triangle';
-    overtone.frequency.setValueAtTime(freq * 2, now);
-
-    const overGain = audioCtx.createGain();
-    overGain.gain.setValueAtTime(0.18, now);
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.06, now + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
-
-    osc.connect(gain);
-    overtone.connect(overGain);
-    overGain.connect(gain);
-    gain.connect(audioCtx.destination);
-
-    osc.start(now);
-    overtone.start(now);
-    osc.stop(now + durationSec + 0.03);
-    overtone.stop(now + durationSec + 0.03);
-  }
+  // Background snowsong.mp3 Player
+  const snowAudio = new Audio(cfg.snowsongFile || 'snowsong.mp3');
+  snowAudio.loop = true;
+  snowAudio.volume = typeof cfg.snowsongVolume === 'number' ? cfg.snowsongVolume : 0.45;
+  let songPlaying = false;
 
   function toggleHolidayMusic() {
     const btn = document.getElementById('musicToggle');
     const label = document.getElementById('musicLabel');
 
-    if (!chimesPlaying) {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-      if (!audioCtx) audioCtx = new AudioContextClass();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-
-      // Gentle carol-inspired bell motif (Jingle-style motif in C major)
-      const notes = [
-        { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.7 },
-        { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.7 },
-        { f: 659.25, d: 0.35 }, { f: 783.99, d: 0.35 }, { f: 523.25, d: 0.45 }, { f: 587.33, d: 0.35 }, { f: 659.25, d: 0.9 }
-      ];
-      let step = 0;
-
-      chimesPlaying = true;
-      btn.classList.add('playing');
-      btn.setAttribute('aria-pressed', 'true');
-      label.textContent = 'CHIMES: ON';
-
-      const tick = () => {
-        if (!chimesPlaying) return;
-        const item = notes[step % notes.length];
-        playBellNote(item.f, Math.max(0.45, item.d * 1.4));
-        step++;
-        chimeTimer = setTimeout(tick, item.d * 1000);
-      };
-      tick();
+    if (!songPlaying) {
+      snowAudio.play().then(() => {
+        songPlaying = true;
+        btn.classList.add('playing');
+        btn.setAttribute('aria-pressed', 'true');
+        label.textContent = 'SONG: ON';
+      }).catch(() => {
+        label.textContent = 'SONG: ERR';
+      });
     } else {
-      chimesPlaying = false;
-      clearTimeout(chimeTimer);
+      snowAudio.pause();
+      songPlaying = false;
       btn.classList.remove('playing');
       btn.setAttribute('aria-pressed', 'false');
-      label.textContent = 'CHIMES: OFF';
+      label.textContent = 'SONG: OFF';
     }
   }
 
