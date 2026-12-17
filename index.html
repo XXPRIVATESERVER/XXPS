@@ -248,6 +248,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    flex-wrap: wrap;
     padding: 5px 12px 5px 6px;
     border-radius: 999px;
     border: 1px solid var(--gold-line);
@@ -262,6 +263,39 @@
     border-radius: 50%;
     object-fit: cover;
   }
+
+  .dl-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(130, 215, 255, 0.45);
+    background: rgba(11, 26, 36, 0.88);
+    color: #b8ecff;
+    font-size: 0.68rem;
+  }
+  .dl-pill img {
+    width: 16px;
+    height: 16px;
+    border-radius: 0;
+    image-rendering: pixelated;
+  }
+  .deposit-mini {
+    background: rgba(45, 165, 235, 0.38);
+    border: 1px solid rgba(130, 215, 255, 0.55);
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 0.6rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .deposit-mini:hover {
+    background: rgba(45, 165, 235, 0.75);
+  }
+
   .logout-mini {
     background: rgba(184, 29, 36, 0.45);
     border: 1px solid rgba(255, 255, 255, 0.2);
@@ -884,6 +918,11 @@
     <div class="user-pill" id="discordUserPill" style="display: none;">
       <img id="discordAvatar" src="" alt="Avatar">
       <span id="discordUsername"></span>
+      <span class="dl-pill">
+        <img src="dl.png" alt="DL">
+        <span id="headerDlBalance">0</span>
+        <a class="deposit-mini" href="https://discord.gg/dQyCBk3TZm" target="_blank" rel="noopener">DEPOSIT</a>
+      </span>
       <button class="logout-mini" type="button" onclick="logoutDiscord()">LOGOUT</button>
     </div>
 
@@ -988,6 +1027,7 @@
 
     <h2 class="modal-title">Role Shop</h2>
     <p class="modal-subtitle">Cosmetic titles &amp; perks — one-time purchase, yours forever.</p>
+    <p class="modal-subtitle" id="shopBalanceText" style="margin-top: -18px; color: var(--gold-hot);">Your Balance: 0 DL</p>
 
     <div class="role-grid">
       <div class="role-card">
@@ -1002,7 +1042,7 @@
             <img class="price-icon" src="dl.png" alt="DL">60
           </div>
         </div>
-        <button class="buy-role-btn" onclick="window.open('https://discord.gg/dQyCBk3TZm','_blank')">BUY NOW</button>
+        <button class="buy-role-btn" onclick="buyRoleNow('eclipsed')">BUY NOW</button>
       </div>
 
       <div class="role-card">
@@ -1017,11 +1057,11 @@
             <img class="price-icon" src="dl.png" alt="DL">175
           </div>
         </div>
-        <button class="buy-role-btn" onclick="window.open('https://discord.gg/dQyCBk3TZm','_blank')">BUY NOW</button>
+        <button class="buy-role-btn" onclick="buyRoleNow('overlord')">BUY NOW</button>
       </div>
     </div>
 
-    <p class="shop-note">Open a ticket in Discord to complete your purchase.</p>
+    <p class="shop-note">Click DEPOSIT in the header to open a ticket in Discord and deposit DLs.</p>
   </div>
 </div>
 
@@ -1047,6 +1087,7 @@
 
   function openShopModal() {
     shopModal.classList.add('active');
+    refreshDlBalance();
   }
 
   function closeShopModal(e) {
@@ -1057,6 +1098,7 @@
   // Discord OAuth Session Sync (Cookie + URL Hash Fallback for Strict Cross-Site Browsers)
   const authBase = (cfg.authBackendUrl || '').replace(/\/+$/, '');
   const AUTH_STORAGE_KEY = 'xxps_discord_user';
+  let currentAuthUser = null;
 
   function saveStoredUser(user) {
     try {
@@ -1095,6 +1137,57 @@
     return null;
   }
 
+  async function refreshDlBalance() {
+    const headerEl = document.getElementById('headerDlBalance');
+    const shopEl = document.getElementById('shopBalanceText');
+    if (!currentAuthUser || !authBase) {
+      if (headerEl) headerEl.textContent = '0';
+      if (shopEl) shopEl.textContent = 'Log in with Discord to view your DL balance.';
+      return;
+    }
+
+    try {
+      const res = await fetch(`${authBase}/api/balance?userId=${encodeURIComponent(currentAuthUser.id)}`);
+      const data = await res.json();
+      const amount = Number(data.dl || 0);
+      if (headerEl) headerEl.textContent = String(amount);
+      if (shopEl) shopEl.textContent = `Your Balance: ${amount} DL — Click DEPOSIT to open a ticket.`;
+    } catch (_) {
+      if (shopEl) shopEl.textContent = 'Could not load DL balance.';
+    }
+  }
+
+  async function buyRoleNow(roleKey) {
+    if (!currentAuthUser) {
+      closeShopModal();
+      loginWithDiscord();
+      return;
+    }
+
+    try {
+      const res = await fetch(`${authBase}/api/buy-role`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          roleKey,
+          userId: currentAuthUser.id
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Purchase failed.');
+        return;
+      }
+
+      await refreshDlBalance();
+      alert(data.message);
+    } catch (_) {
+      alert('Could not reach the auth server.');
+    }
+  }
+
   function renderAuthUser(user) {
     const loginBtn = document.getElementById('discordLoginBtn');
     const pill = document.getElementById('discordUserPill');
@@ -1102,14 +1195,18 @@
     const nameEl = document.getElementById('discordUsername');
 
     if (user && user.username) {
+      currentAuthUser = user;
       saveStoredUser(user);
       loginBtn.style.display = 'none';
       pill.style.display = 'inline-flex';
       avatarEl.src = user.avatar || '';
       nameEl.textContent = `@${user.username}`;
+      refreshDlBalance();
     } else {
+      currentAuthUser = null;
       loginBtn.style.display = 'inline-flex';
       pill.style.display = 'none';
+      refreshDlBalance();
     }
   }
 
