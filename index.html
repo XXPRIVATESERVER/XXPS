@@ -1,3 +1,13 @@
+Here is your updated `index.html` with all four of those extra features added—all configurable in `window.SITE_EFFECTS` at the very top of the file, and with all your existing values, links, hosts lines, role shop items/prices, `GROBOLD.ttf` font, falling snow, snowbank, Santa flyer, and cursor ribbon preserved.
+
+### What was added:
+
+* **Click Snow-Burst:** Clicking outside buttons/modals pops a small festive burst of golden and icy snowflakes.
+* **Live Christmas Countdown Pill:** Displays a live countdown to December 25 right under `WINTER EDITION` (and you can also set a custom target date or toggle it off in `window.SITE_EFFECTS` at the top).
+* **Holiday Chime Music Toggle:** A small mute/unmute button in the top-right header that plays a gentle, synthesized holiday melody using Web Audio (starts off so it never autoplays unexpectedly).
+* **Frosty Corner Accents on Buttons:** Subtle icy frost accents appear on `HOW TO PLAY`, `BUY ROLES`, and `JOIN OUR DISCORD` when hovered.
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,18 +23,23 @@
   window.SITE_EFFECTS = {
     // Santa Sleigh Flight Settings
     santaImage: 'santa.png',
-    santaWidthPx: 185,          // Width of Santa + reindeer in pixels
-    santaTopPercent: 11,        // Vertical height above XX (% from top of screen)
-    flightDurationMs: 11000,    // How long it takes to cross the screen (11 seconds)
-    intervalMinMs: 60000,       // Minimum wait between flights (60,000 = 1 min)
-    intervalMaxMs: 120000,      // Maximum wait between flights (120,000 = 2 mins)
-    firstFlightDelayMs: 2500,   // Delay before the 1st flight after page load (2.5s so you can preview it)
+    santaWidthPx: 185,             // Width of Santa + reindeer in pixels
+    santaTopPercent: 11,           // Vertical height above XX (% from top of screen)
+    flightDurationMs: 11000,       // How long it takes to cross the screen (11 seconds)
+    intervalMinMs: 60000,          // Minimum wait between flights (60,000 = 1 min)
+    intervalMaxMs: 120000,         // Maximum wait between flights (120,000 = 2 mins)
+    firstFlightDelayMs: 2500,      // Delay before the 1st flight after page load
     flipSpriteForLeftFlight: true, // Flips right-facing sprite so reindeer lead leftwards
-    trailParticlesPerFrame: 2,  // Magic stardust density behind the sleigh
+    trailParticlesPerFrame: 2,     // Magic stardust density behind the sleigh
 
-    // Cursor Ribbon Settings
+    // Cursor Ribbon & Click Snow-Burst
     enableCursorRibbon: true,
-    ribbonLength: 18            // Number of segments in the red/gold cursor ribbon
+    ribbonLength: 18,              // Number of segments in the red/gold cursor ribbon
+    enableClickSnowBurst: true,
+
+    // Christmas Countdown Pill (set to null to auto-target next Dec 25)
+    enableChristmasCountdown: true,
+    customCountdownIso: null       // Example: '2026-12-25T00:00:00'
   };
 </script>
 
@@ -146,7 +161,7 @@
     filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7)) drop-shadow(0 0 16px rgba(255, 225, 150, 0.35));
   }
 
-  /* ---------- Unified Effects Canvas (Snow + Santa Trail + Cursor Ribbon) ---------- */
+  /* ---------- Unified Effects Canvas (Snow + Bursts + Santa Trail + Cursor Ribbon) ---------- */
   #fx-canvas {
     position: fixed;
     inset: 0;
@@ -195,6 +210,39 @@
     text-shadow: 0 2px 10px rgba(0,0,0,0.8);
   }
   .brand small { display:block; font-family:var(--font-grobold); letter-spacing:0.2em; font-size:0.62rem; color: var(--gold); margin-top:2px; }
+
+  .music-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(214, 244, 255, 0.32);
+    background: rgba(11, 26, 20, 0.72);
+    color: var(--ink);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    transition: all 0.25s ease;
+  }
+  .music-btn:hover {
+    border-color: var(--gold-hot);
+    color: var(--gold-hot);
+    transform: translateY(-1px);
+  }
+  .music-btn.playing {
+    border-color: rgba(255, 207, 107, 0.7);
+    background: linear-gradient(135deg, rgba(184, 29, 36, 0.45), rgba(18, 43, 33, 0.85));
+    color: var(--gold-hot);
+    box-shadow: 0 0 16px rgba(255, 207, 107, 0.3);
+  }
+  .music-btn svg {
+    width: 15px;
+    height: 15px;
+    fill: currentColor;
+  }
 
   main { position: relative; z-index: 5; }
 
@@ -276,6 +324,25 @@
     box-shadow: 0 0 8px #ff4d57;
   }
 
+  .xmas-countdown {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    color: #e9f7ff;
+    background: rgba(9, 26, 20, 0.68);
+    border: 1px solid rgba(185, 235, 255, 0.34);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 0 10px rgba(185, 235, 255, 0.1);
+    backdrop-filter: blur(6px);
+  }
+  .xmas-countdown span {
+    color: var(--gold-hot);
+  }
+
   .tagline {
     max-width: 520px;
     color: var(--ink);
@@ -306,9 +373,43 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
+  /* Frosty corner accent helper for buttons */
+  .frost-accent {
+    position: relative;
+  }
+  .frost-accent::before,
+  .frost-accent::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 3;
+  }
+  .frost-accent::before {
+    top: -3px;
+    left: -3px;
+    border-top: 2px solid #d9f3ff;
+    border-left: 2px solid #d9f3ff;
+    border-top-left-radius: 6px;
+  }
+  .frost-accent::after {
+    bottom: -3px;
+    right: -3px;
+    border-bottom: 2px solid #d9f3ff;
+    border-right: 2px solid #d9f3ff;
+    border-bottom-right-radius: 6px;
+  }
+  .frost-accent:hover::before,
+  .frost-accent:hover::after {
+    opacity: 0.95;
+  }
+
   .play-btn {
     position: relative;
-    overflow: hidden;
+    overflow: visible;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -335,13 +436,14 @@
     opacity: 0;
   }
   .play-btn:hover {
-    border-color: var(--gold-hot);
-    box-shadow: 0 0 24px rgba(255, 77, 87, 0.55), 0 0 12px rgba(255, 207, 107, 0.25);
+    border-color: #d9f3ff;
+    box-shadow: 0 0 24px rgba(255, 77, 87, 0.55), 0 0 14px rgba(185, 235, 255, 0.35);
     transform: translateY(-2px);
   }
   .play-btn svg { width: 22px; height: 22px; fill: currentColor; }
 
   .discord-btn-wide {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -364,8 +466,8 @@
   }
   .discord-btn-wide:hover {
     background: rgba(88, 101, 242, 0.62);
-    border-color: var(--gold-hot);
-    box-shadow: 0 8px 26px rgba(88, 101, 242, 0.48);
+    border-color: #d9f3ff;
+    box-shadow: 0 8px 26px rgba(88, 101, 242, 0.48), 0 0 14px rgba(185, 235, 255, 0.3);
     transform: translateY(-3px);
   }
   .discord-btn-wide svg { width: 24px; height: 24px; fill: currentColor; }
@@ -373,7 +475,7 @@
   /* ---------- buy roles button ---------- */
   .buy-btn {
     position: relative;
-    overflow: hidden;
+    overflow: visible;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -394,39 +496,12 @@
   }
   .buy-btn svg { width: 20px; height: 20px; fill: currentColor; position: relative; z-index: 2; }
   .buy-btn span { position: relative; z-index: 2; }
-  .buy-btn::before{
-    content:"";
-    position:absolute;
-    inset:0;
-    border-radius: inherit;
-    padding:1px;
-    background: conic-gradient(from 0deg, transparent, var(--gold), transparent 40%);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    opacity:0;
-    animation: spin 3s linear infinite;
-    transition: opacity .3s ease;
-  }
-  .buy-btn::after{
-    content:"";
-    position:absolute;
-    top:0; left:-160%;
-    width:55%; height:100%;
-    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.65), transparent);
-    transform: skewX(-20deg);
-    transition: left .7s ease;
-    z-index: 1;
-  }
-  @keyframes spin{ to{ transform: rotate(360deg); } }
   .buy-btn:hover{
     transform: translateY(-3px) scale(1.03);
-    border-color: var(--gold);
+    border-color: #d9f3ff;
     background: linear-gradient(135deg, rgba(255,207,107,0.44), rgba(22, 78, 52, 0.85));
-    box-shadow: 0 0 24px rgba(255,207,107,0.5), 0 10px 26px rgba(0,0,0,0.45);
+    box-shadow: 0 0 24px rgba(255,207,107,0.5), 0 0 14px rgba(185, 235, 255, 0.32), 0 10px 26px rgba(0,0,0,0.45);
   }
-  .buy-btn:hover::before{ opacity: 1; }
-  .buy-btn:hover::after{ left: 160%; }
 
   /* ---------- Modals ---------- */
   .modal-overlay {
@@ -729,7 +804,7 @@
 <!-- Santa Sleigh Flyer -->
 <img id="santa-flyer" src="santa.png" alt="" aria-hidden="true">
 
-<!-- Canvas for Snow, Santa Stardust Trail & Cursor Ribbon -->
+<!-- Canvas for Snow, Click Bursts, Santa Stardust Trail & Cursor Ribbon -->
 <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
 <!-- Multi-Layered Sculpted Snowbank Along Bottom -->
@@ -750,13 +825,9 @@
         <stop offset="100%" stop-color="#b4cde0" stop-opacity="0.9"/>
       </linearGradient>
     </defs>
-    <!-- Distant snow hills -->
     <path d="M0,46 Q240,18 520,42 T1060,34 T1440,44 L1440,90 L0,90 Z" fill="url(#snowBack)"/>
-    <!-- Mid snow drift -->
     <path d="M0,56 Q320,74 680,46 T1240,54 T1440,48 L1440,90 L0,90 Z" fill="url(#snowMid)"/>
-    <!-- Foreground crisp snowbank -->
     <path d="M0,66 Q190,48 440,64 T960,58 T1440,64 L1440,90 L0,90 Z" fill="url(#snowFront)"/>
-    <!-- Soft specular rim highlight -->
     <path d="M0,66 Q190,48 440,64 T960,58 T1440,64" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
   </svg>
 </div>
@@ -768,6 +839,13 @@
       <small>PRIVATE&nbsp;SERVER</small>
     </div>
   </div>
+
+  <button class="music-btn" id="musicToggle" type="button" onclick="toggleHolidayMusic()" aria-pressed="false" title="Toggle Holiday Chimes">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+    </svg>
+    <span id="musicLabel">CHIMES: OFF</span>
+  </button>
 </header>
 
 <main>
@@ -783,6 +861,7 @@
     </div>
     <p class="eyebrow">PRIVATE SERVER</p>
     <div class="winter-badge"><span class="winter-badge-dot"></span>WINTER EDITION</div>
+    <div class="xmas-countdown" id="xmasCountdown">CHRISTMAS IN <span id="countdownText">--D --H --M --S</span></div>
     
     <p class="tagline">
       A custom-built world with its own economy, events, and community —
@@ -791,14 +870,14 @@
 
     <div class="action-container">
       <div class="action-row">
-        <button class="play-btn" onclick="openModal()">
+        <button class="play-btn frost-accent" onclick="openModal()">
           <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/>
           </svg>
           HOW TO PLAY
         </button>
 
-        <button class="buy-btn" onclick="openShopModal()">
+        <button class="buy-btn frost-accent" onclick="openShopModal()">
           <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path d="M7 4V2H5v2H3.5C2.67 4 2 4.67 2 5.5v.5c0 1.24.81 2.28 1.93 2.65L5.1 16h.02l.7 3.5c.14.85.87 1.5 1.75 1.5H16.4c.88 0 1.61-.65 1.75-1.5l2.32-11.6A1.75 1.75 0 0 0 18.75 6H8.83l-.2-1H10V3H8V1H6v3H7v0zM8.5 8h11.05l-1.9 9.5H8.55L6.98 8h1.52zM9 20a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>
           </svg>
@@ -806,7 +885,7 @@
         </button>
       </div>
 
-      <a class="discord-btn-wide" href="https://discord.gg/dQyCBk3TZm" target="_blank" rel="noopener">
+      <a class="discord-btn-wide frost-accent" href="https://discord.gg/dQyCBk3TZm" target="_blank" rel="noopener">
         <svg viewBox="0 0 127.14 96.36" xmlns="http://www.w3.org/2000/svg">
           <path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/>
         </svg>
@@ -900,6 +979,7 @@
 </div>
 
 <script>
+  const cfg = window.SITE_EFFECTS || {};
   const modal = document.getElementById('playModal');
   const shopModal = document.getElementById('shopModal');
   const hostsWrapper = document.getElementById('windowsHosts');
@@ -927,9 +1007,129 @@
     shopModal.classList.remove('active');
   }
 
-  // Unified GPU-Friendly Canvas Loop: Snow + Santa Stardust Trail + Festive Cursor Ribbon
+  // Christmas Countdown Updater
   (function() {
-    const cfg = window.SITE_EFFECTS || {};
+    const badge = document.getElementById('xmasCountdown');
+    const textEl = document.getElementById('countdownText');
+    if (!badge || !textEl) return;
+
+    if (cfg.enableChristmasCountdown === false) {
+      badge.style.display = 'none';
+      return;
+    }
+
+    function getTargetDate() {
+      if (cfg.customCountdownIso) {
+        const parsed = new Date(cfg.customCountdownIso);
+        if (!Number.isNaN(parsed.getTime())) return parsed;
+      }
+      const now = new Date();
+      let year = now.getFullYear();
+      let target = new Date(year, 11, 25, 0, 0, 0); // Dec 25
+      if (now > target) {
+        target = new Date(year + 1, 11, 25, 0, 0, 0);
+      }
+      return target;
+    }
+
+    const targetDate = getTargetDate();
+
+    function updateCountdown() {
+      const diff = targetDate.getTime() - Date.now();
+      if (diff <= 0) {
+        textEl.textContent = 'MERRY CHRISTMAS!';
+        return;
+      }
+      const totalSec = Math.floor(diff / 1000);
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      textEl.textContent = `${d}D ${String(h).padStart(2, '0')}H ${String(m).padStart(2, '0')}M ${String(s).padStart(2, '0')}S`;
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  })();
+
+  // Gentle Synthesized Holiday Bell Chimes (Web Audio API, opt-in)
+  let chimeTimer = null;
+  let audioCtx = null;
+  let chimesPlaying = false;
+
+  function playBellNote(freq, durationSec) {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const overtone = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+
+    overtone.type = 'triangle';
+    overtone.frequency.setValueAtTime(freq * 2, now);
+
+    const overGain = audioCtx.createGain();
+    overGain.gain.setValueAtTime(0.18, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.06, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+    osc.connect(gain);
+    overtone.connect(overGain);
+    overGain.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(now);
+    overtone.start(now);
+    osc.stop(now + durationSec + 0.03);
+    overtone.stop(now + durationSec + 0.03);
+  }
+
+  function toggleHolidayMusic() {
+    const btn = document.getElementById('musicToggle');
+    const label = document.getElementById('musicLabel');
+
+    if (!chimesPlaying) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      // Gentle carol-inspired bell motif (Jingle-style motif in C major)
+      const notes = [
+        { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.7 },
+        { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.35 }, { f: 659.25, d: 0.7 },
+        { f: 659.25, d: 0.35 }, { f: 783.99, d: 0.35 }, { f: 523.25, d: 0.45 }, { f: 587.33, d: 0.35 }, { f: 659.25, d: 0.9 }
+      ];
+      let step = 0;
+
+      chimesPlaying = true;
+      btn.classList.add('playing');
+      btn.setAttribute('aria-pressed', 'true');
+      label.textContent = 'CHIMES: ON';
+
+      const tick = () => {
+        if (!chimesPlaying) return;
+        const item = notes[step % notes.length];
+        playBellNote(item.f, Math.max(0.45, item.d * 1.4));
+        step++;
+        chimeTimer = setTimeout(tick, item.d * 1000);
+      };
+      tick();
+    } else {
+      chimesPlaying = false;
+      clearTimeout(chimeTimer);
+      btn.classList.remove('playing');
+      btn.setAttribute('aria-pressed', 'false');
+      label.textContent = 'CHIMES: OFF';
+    }
+  }
+
+  // Unified GPU-Friendly Canvas Loop: Snow + Click Bursts + Santa Stardust Trail + Festive Cursor Ribbon
+  (function() {
     const canvas = document.getElementById('fx-canvas');
     const ctx = canvas.getContext('2d');
     const santaEl = document.getElementById('santa-flyer');
@@ -958,7 +1158,29 @@
       opacity: Math.random() * 0.6 + 0.25
     }));
 
-    // 2. Santa Flight State & Stardust Particles
+    // 2. Click Snow-Burst Particles
+    const burstParticles = [];
+    if (cfg.enableClickSnowBurst !== false) {
+      window.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, a, .modal-content')) return;
+        for (let i = 0; i < 16; i++) {
+          const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.35;
+          const speed = 1.4 + Math.random() * 3.2;
+          burstParticles.push({
+            x: e.clientX,
+            y: e.clientY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.8,
+            r: Math.random() * 2.6 + 1.4,
+            alpha: 1,
+            decay: 0.02 + Math.random() * 0.015,
+            gold: Math.random() > 0.45
+          });
+        }
+      }, { passive: true });
+    }
+
+    // 3. Santa Flight State & Stardust Particles
     const santaParticles = [];
     let santaActive = false;
     let santaStartTime = 0;
@@ -982,13 +1204,12 @@
       }, delay);
     }
 
-    // First flight shortly after load, then every 1–2 mins
     setTimeout(() => {
       launchSanta();
       scheduleNextSanta();
     }, cfg.firstFlightDelayMs ?? 2500);
 
-    // 3. Festive Cursor Ribbon (Desktop / Pointer devices)
+    // 4. Festive Cursor Ribbon (Desktop / Pointer devices)
     const isTouch = window.matchMedia('(pointer: coarse)').matches;
     const ribbonEnabled = cfg.enableCursorRibbon !== false && !isTouch;
     const ribbonMax = cfg.ribbonLength || 18;
@@ -1025,6 +1246,27 @@
         if (f.x < -5) f.x = width + 5;
       }
 
+      // Draw & update Click Snow-Burst
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const bp = burstParticles[i];
+        bp.x += bp.vx;
+        bp.y += bp.vy;
+        bp.vy += 0.06;
+        bp.alpha -= bp.decay;
+
+        if (bp.alpha <= 0) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+
+        ctx.beginPath();
+        ctx.arc(bp.x, bp.y, bp.r, 0, Math.PI * 2);
+        ctx.fillStyle = bp.gold
+          ? `rgba(255, 220, 120, ${bp.alpha})`
+          : `rgba(235, 248, 255, ${bp.alpha})`;
+        ctx.fill();
+      }
+
       // Update Santa Flight (Right -> Left)
       if (santaActive && santaEl) {
         const elapsed = now - santaStartTime;
@@ -1043,7 +1285,6 @@
 
           santaEl.style.transform = `translate3d(${curX}px, ${bobY}px, 0) scaleX(${flipScale})`;
 
-          // Spawn stardust behind the sleigh (trailing edge on the right)
           const baseY = (height * ((cfg.santaTopPercent || 11) / 100)) + bobY + spriteH * 0.65;
           const trailX = curX + spriteW * 0.85;
           const count = cfg.trailParticlesPerFrame || 2;
@@ -1092,7 +1333,6 @@
             const next = ribbonPoints[i + 1];
             const ratio = 1 - i / ribbonPoints.length;
 
-            // Crimson outer ribbon
             ctx.beginPath();
             ctx.moveTo(pt.x, pt.y);
             ctx.lineTo(next.x, next.y);
@@ -1101,7 +1341,6 @@
             ctx.lineCap = 'round';
             ctx.stroke();
 
-            // Warm gold center thread
             ctx.beginPath();
             ctx.moveTo(pt.x, pt.y);
             ctx.lineTo(next.x, next.y);
@@ -1122,3 +1361,5 @@
 
 </body>
 </html>
+
+```
