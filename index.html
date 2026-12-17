@@ -1054,8 +1054,46 @@
     shopModal.classList.remove('active');
   }
 
-  // Real Discord OAuth Session Sync
+  // Discord OAuth Session Sync (Cookie + URL Hash Fallback for Strict Cross-Site Browsers)
   const authBase = (cfg.authBackendUrl || '').replace(/\/+$/, '');
+  const AUTH_STORAGE_KEY = 'xxps_discord_user';
+
+  function saveStoredUser(user) {
+    try {
+      if (user && user.username) {
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+      } else {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+      }
+    } catch (_) {}
+  }
+
+  function getStoredUser() {
+    try {
+      const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && parsed.username ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function consumeHashAuthUser() {
+    if (!window.location.hash || !window.location.hash.includes('discord_auth=')) return null;
+    try {
+      const match = window.location.hash.match(/discord_auth=([^&]+)/);
+      if (!match) return null;
+      const decoded = decodeURIComponent(match[1]);
+      const parsed = JSON.parse(decoded);
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      if (parsed && parsed.username) {
+        saveStoredUser(parsed);
+        return parsed;
+      }
+    } catch (_) {}
+    return null;
+  }
 
   function renderAuthUser(user) {
     const loginBtn = document.getElementById('discordLoginBtn');
@@ -1064,6 +1102,7 @@
     const nameEl = document.getElementById('discordUsername');
 
     if (user && user.username) {
+      saveStoredUser(user);
       loginBtn.style.display = 'none';
       pill.style.display = 'inline-flex';
       avatarEl.src = user.avatar || '';
@@ -1083,6 +1122,8 @@
   }
 
   async function logoutDiscord() {
+    saveStoredUser(null);
+    renderAuthUser(null);
     if (!authBase) return;
     try {
       await fetch(`${authBase}/api/logout`, {
@@ -1090,15 +1131,30 @@
         credentials: 'include'
       });
     } catch (_) {}
-    renderAuthUser(null);
   }
 
-  if (authBase) {
-    fetch(`${authBase}/api/me`, { credentials: 'include' })
-      .then(res => res.ok ? res.json() : { user: null })
-      .then(data => renderAuthUser(data.user))
-      .catch(() => renderAuthUser(null));
-  }
+  (function initDiscordAuth() {
+    const hashUser = consumeHashAuthUser();
+    const cachedUser = hashUser || getStoredUser();
+    if (cachedUser) {
+      renderAuthUser(cachedUser);
+    }
+
+    if (authBase) {
+      fetch(`${authBase}/api/me`, { credentials: 'include' })
+        .then(res => res.ok ? res.json() : null)
+        .then(data => {
+          if (data && data.user && data.user.username) {
+            renderAuthUser(data.user);
+          } else if (!cachedUser) {
+            renderAuthUser(null);
+          }
+        })
+        .catch(() => {
+          if (!cachedUser) renderAuthUser(null);
+        });
+    }
+  })();
 
   // Christmas Countdown Updater
   (function() {
